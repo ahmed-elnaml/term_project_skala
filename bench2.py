@@ -6,7 +6,8 @@ import torch
 from pyscf import gto, dft
 from skala.pyscf import SkalaKS
 
-
+# this script benchmarks the Skala functional against other DFT functionals using PySCF.
+#  this script is designed to be run in a terminal interface and will output results to both the terminal and a CSV file for further analysis.
 # --- 1. Environment & Warning Management ---
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
