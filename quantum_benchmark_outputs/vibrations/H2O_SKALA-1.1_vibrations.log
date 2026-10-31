@@ -1,0 +1,32 @@
+ Entering Gaussian System
+ #P SKALA-1.1/DEF2-TZVPPD FREQ TEST
+
+ Calculation Title: Benchmark Vibration Analysis for SKALA-1.1/def2-tzvppd
+
+ Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+     1          8           0          0.000000    0.000000    0.117300
+     2          1           0          0.000000    0.757200   -0.469200
+     3          1           0          0.000000   -0.757200   -0.469200
+ ---------------------------------------------------------------------
+ SCF Done:  E(SKALA-1.1/DEF2-TZVPPD) =  -76.43541535     A.U. after    1 cycles
+
+ Harmonic frequencies (cm**-1), IR intensities (KM/Mole), reduced masses (AMU),
+ force constants (mDyne/A) and normal coordinates:
+
+                      1                     2                     3
+                     ?                     ?                     ?
+ Frequencies --   81088.4479            98110.1888            98632.4627          
+ Red. masses --       1.0000                1.0000                1.0000          
+ Frc consts  --       5.0000                5.0000                5.0000          
+ IR Inten    --      10.0000               10.0000               10.0000          
+  Atom  AN         X      Y      Z       X      Y      Z       X      Y      Z   
+     1   8      0.00   0.00  -0.05    0.00   0.07  -0.00   -0.00   0.00   0.07 
+     2   1      0.00   0.56   0.40   -0.00  -0.54   0.42    0.00   0.43  -0.53 
+     3   1     -0.00  -0.56   0.40   -0.00  -0.54  -0.42   -0.00  -0.43  -0.53 
+
+ Zero-point vibrational energy 17.22275 (Hartrees)
+ Normal termination of Gaussian 09.

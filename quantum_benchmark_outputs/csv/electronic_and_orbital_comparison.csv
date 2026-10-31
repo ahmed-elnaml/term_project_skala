@@ -1,0 +1,31 @@
+Molecule,Formula,Point_Group,Method,Basis,Energy_Hartree,HOMO_eV,LUMO_eV,HOMO_LUMO_Gap_eV,Delta_E_vs_wB97M_kcal_mol
+Water,H2O,C2v,MACE,,-76.47980045,N/A,N/A,N/A,-0.04
+Water,H2O,C2v,PBE,def2-tzvppd,-76.38340837,-7.247,-0.653,6.594,60.45
+Water,H2O,C2v,B3LYP,def2-tzvppd,-76.46941994,-8.83,-0.307,8.523,6.48
+Ammonia,NH3,C3v,MACE,,-56.59659162,N/A,N/A,N/A,-0.03
+Ammonia,NH3,C3v,PBE,def2-tzvppd,-56.51251608,-6.131,-0.321,5.811,52.72
+Ammonia,NH3,C3v,B3LYP,def2-tzvppd,-56.59027217,-7.464,-0.002,7.461,3.93
+Methane,CH4,Td,MACE,,-40.53670963,N/A,N/A,N/A,-0.03
+Methane,CH4,Td,PBE,def2-tzvppd,-40.4643169,-9.44,-0.006,9.434,45.39
+Methane,CH4,Td,B3LYP,def2-tzvppd,-40.53915681,-10.758,0.258,11.015,-1.57
+Carbon Dioxide,CO2,Dinfh,MACE,,-188.71335305,N/A,N/A,N/A,2.67
+Carbon Dioxide,CO2,Dinfh,PBE,def2-tzvppd,-188.4797592,-9.082,-0.874,8.208,149.25
+Carbon Dioxide,CO2,Dinfh,B3LYP,def2-tzvppd,-188.67078039,-10.461,-0.569,9.892,29.38
+Formaldehyde,H2CO,C2v,MACE,,-114.57818336,N/A,N/A,N/A,-0.03
+Formaldehyde,H2CO,C2v,PBE,def2-tzvppd,-114.42083939,-6.243,-2.661,3.582,98.71
+Formaldehyde,H2CO,C2v,B3LYP,def2-tzvppd,-114.55590528,-7.661,-1.735,5.925,13.95
+Ethylene,C2H4,D2h,MACE,,-78.63737031,N/A,N/A,N/A,-0.21
+Ethylene,C2H4,D2h,PBE,def2-tzvppd,-78.50173293,-6.723,-1.075,5.648,84.9
+Ethylene,C2H4,D2h,B3LYP,def2-tzvppd,-78.62528833,-7.611,-0.289,7.322,7.37
+Water,H2O,C2v,WB97M-D3BJ,def2-tzvppd,-76.47973894,-11.745,0.951,12.696,0.0
+Ammonia,NH3,C3v,WB97M-D3BJ,def2-tzvppd,-56.59653675,-10.277,1.223,11.499,0.0
+Methane,CH4,Td,WB97M-D3BJ,def2-tzvppd,-40.53665682,-13.491,1.232,14.723,0.0
+Carbon Dioxide,CO2,Dinfh,WB97M-D3BJ,def2-tzvppd,-188.71760106,-13.155,0.443,13.598,0.0
+Formaldehyde,H2CO,C2v,WB97M-D3BJ,def2-tzvppd,-114.57814011,-10.383,0.807,11.19,0.0
+Ethylene,C2H4,D2h,WB97M-D3BJ,def2-tzvppd,-78.63702954,-10.216,1.368,11.583,0.0
+Water,H2O,C2v,SKALA-1.1,def2-tzvppd,-76.43541536,-8.195,0.191,8.386,27.81
+Carbon Dioxide,CO2,Dinfh,SKALA-1.1,def2-tzvppd,-188.5931397,-9.67,-0.154,9.516,78.1
+Ammonia,NH3,C3v,SKALA-1.1,def2-tzvppd,-56.56294718,-6.954,0.324,7.278,21.08
+Formaldehyde,H2CO,C2v,SKALA-1.1,def2-tzvppd,-114.50381156,-6.931,-2.049,4.882,46.64
+Methane,CH4,Td,SKALA-1.1,def2-tzvppd,-40.51174909,-9.912,0.241,10.153,15.63
+Ethylene,C2H4,D2h,SKALA-1.1,def2-tzvppd,-78.58338325,-6.959,-0.671,6.288,33.66

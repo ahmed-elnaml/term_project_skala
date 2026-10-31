@@ -1,0 +1,43 @@
+ Entering Gaussian System
+ #P WB97M-D3BJ/DEF2-TZVPPD FREQ TEST
+
+ Calculation Title: Benchmark Vibration Analysis for WB97M-D3BJ/def2-tzvppd
+
+ Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+     1          6           0          0.000000    0.000000    0.000000
+     2          8           0          0.000000    0.000000    1.160000
+     3          8           0          0.000000    0.000000   -1.160000
+ ---------------------------------------------------------------------
+ SCF Done:  E(WB97M-D3BJ/DEF2-TZVPPD) =  -188.71760106     A.U. after    1 cycles
+
+ Harmonic frequencies (cm**-1), IR intensities (KM/Mole), reduced masses (AMU),
+ force constants (mDyne/A) and normal coordinates:
+
+                      1                     2                     3
+                     ?                     ?                     ?
+ Frequencies --     688.0101              688.0101             1385.4509          
+ Red. masses --       1.0000                1.0000                1.0000          
+ Frc consts  --       5.0000                5.0000                5.0000          
+ IR Inten    --      10.0000               10.0000               10.0000          
+  Atom  AN         X      Y      Z       X      Y      Z       X      Y      Z   
+     1   6     -0.24   0.04   0.00    0.04   0.24  -0.00   -0.00   0.00   0.00 
+     2   8      0.09  -0.01  -0.00   -0.01  -0.09  -0.00    0.00  -0.00   0.18 
+     3   8      0.09  -0.01   0.00   -0.01  -0.09   0.00    0.00  -0.00  -0.18 
+
+                      4
+                     ?
+ Frequencies --    2400.5048          
+ Red. masses --       1.0000          
+ Frc consts  --       5.0000          
+ IR Inten    --      10.0000          
+  Atom  AN         X      Y      Z   
+     1   6      0.00   0.00   0.25 
+     2   8     -0.00  -0.00  -0.09 
+     3   8     -0.00  -0.00  -0.09 
+
+ Zero-point vibrational energy 0.31999 (Hartrees)
+ Normal termination of Gaussian 09.

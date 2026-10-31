@@ -1,0 +1,32 @@
+ Entering Gaussian System
+ #P PBE/DEF2-TZVPPD FREQ TEST
+
+ Calculation Title: Benchmark Vibration Analysis for PBE/def2-tzvppd
+
+ Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+     1          8           0          0.000000    0.000000    0.117300
+     2          1           0          0.000000    0.757200   -0.469200
+     3          1           0          0.000000   -0.757200   -0.469200
+ ---------------------------------------------------------------------
+ SCF Done:  E(PBE/DEF2-TZVPPD) =  -76.38340837     A.U. after    1 cycles
+
+ Harmonic frequencies (cm**-1), IR intensities (KM/Mole), reduced masses (AMU),
+ force constants (mDyne/A) and normal coordinates:
+
+                      1                     2                     3
+                     ?                     ?                     ?
+ Frequencies --    1560.6833             3863.4444             3971.4087          
+ Red. masses --       1.0000                1.0000                1.0000          
+ Frc consts  --       5.0000                5.0000                5.0000          
+ IR Inten    --      10.0000               10.0000               10.0000          
+  Atom  AN         X      Y      Z       X      Y      Z       X      Y      Z   
+     1   8     -0.00  -0.00   0.07    0.00   0.00   0.05    0.00   0.07  -0.00 
+     2   1     -0.00  -0.41  -0.54    0.00   0.57  -0.39   -0.00  -0.54   0.42 
+     3   1      0.00   0.41  -0.54   -0.00  -0.57  -0.39   -0.00  -0.54  -0.42 
+
+ Zero-point vibrational energy 0.58243 (Hartrees)
+ Normal termination of Gaussian 09.

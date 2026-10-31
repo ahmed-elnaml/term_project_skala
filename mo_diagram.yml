@@ -1,0 +1,19 @@
+name: mo_diagram
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - pyvista
+  - vtk
+  - pyscf
+  - ase
+  - pillow
+  - pyyaml
+  - imageio
+  - pip

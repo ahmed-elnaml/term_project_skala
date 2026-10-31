@@ -1,0 +1,46 @@
+ Entering Gaussian System
+ #P PBE/DEF2-TZVPPD FREQ TEST
+
+ Calculation Title: Benchmark Vibration Analysis for PBE/def2-tzvppd
+
+ Standard orientation:
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+     1          6           0          0.000000    0.000000   -0.528500
+     2          8           0          0.000000    0.000000    0.675500
+     3          1           0          0.000000    0.935500   -1.111500
+     4          1           0          0.000000   -0.935500   -1.111500
+ ---------------------------------------------------------------------
+ SCF Done:  E(PBE/DEF2-TZVPPD) =  -114.42083939     A.U. after    1 cycles
+
+ Harmonic frequencies (cm**-1), IR intensities (KM/Mole), reduced masses (AMU),
+ force constants (mDyne/A) and normal coordinates:
+
+                      1                     2                     3
+                     ?                     ?                     ?
+ Frequencies --    1116.3652             1199.5672             1472.1216          
+ Red. masses --       1.0000                1.0000                1.0000          
+ Frc consts  --       5.0000                5.0000                5.0000          
+ IR Inten    --      10.0000               10.0000               10.0000          
+  Atom  AN         X      Y      Z       X      Y      Z       X      Y      Z   
+     1   6      0.15  -0.00  -0.00   -0.00   0.13   0.00   -0.00   0.00   0.01 
+     2   8     -0.04  -0.00   0.00    0.00  -0.07   0.00    0.00  -0.00   0.07 
+     3   1     -0.60   0.00  -0.00    0.00  -0.22  -0.56    0.00  -0.34  -0.59 
+     4   1     -0.60   0.00   0.00    0.00  -0.22   0.56    0.00   0.34  -0.59 
+
+                      4                     5                     6
+                     ?                     ?                     ?
+ Frequencies --    1788.4817             2924.2531             2978.1332          
+ Red. masses --       1.0000                1.0000                1.0000          
+ Frc consts  --       5.0000                5.0000                5.0000          
+ IR Inten    --      10.0000               10.0000               10.0000          
+  Atom  AN         X      Y      Z       X      Y      Z       X      Y      Z   
+     1   6      0.00   0.00   0.22   -0.00   0.00  -0.06   -0.00  -0.10   0.00 
+     2   8     -0.00  -0.00  -0.16    0.00  -0.00  -0.00    0.00   0.00   0.00 
+     3   1     -0.00  -0.14  -0.05    0.00  -0.60   0.34    0.00   0.57  -0.35 
+     4   1     -0.00   0.14  -0.05    0.00   0.60   0.34    0.00   0.57   0.35 
+
+ Zero-point vibrational energy 0.71158 (Hartrees)
+ Normal termination of Gaussian 09.
