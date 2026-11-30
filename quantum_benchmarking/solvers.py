@@ -18,15 +18,16 @@ Supports:
 import os
 import sys
 import time
+import gc
 import warnings
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple, Any
 import numpy as np
 
 # Ensure critical environment variables are active before importing torch/backends
-os.environ["OMP_NUM_THREADS"] = "8"
-os.environ["OPENBLAS_NUM_THREADS"] = "8"
-os.environ["MKL_NUM_THREADS"] = "8"
+os.environ["OMP_NUM_THREADS"] = "2"
+os.environ["OPENBLAS_NUM_THREADS"] = "2"
+os.environ["MKL_NUM_THREADS"] = "2"
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 os.environ["TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD"] = "1"
@@ -87,12 +88,20 @@ class BenchmarkSolver:
         basis_set: str = DEFAULT_BASIS_SET,
         opt_fmax: float = 0.005,
         export_visualizations: bool = True,
-        output_dir: str = "benchmark_outputs"
+        output_dir: str = "benchmark_outputs",
+        device: str = "auto"
     ):
         self.basis_set = basis_set
         self.opt_fmax = opt_fmax
         self.export_visualizations = export_visualizations
         self.output_dir = output_dir
+        self.device = device
+
+        # Determine target device
+        if self.device == "auto":
+            self.actual_device = "cuda" if torch.cuda.is_available() else "cpu"
+        else:
+            self.actual_device = self.device
 
         # Ensure output directory tree exists
         self.dirs = {
@@ -110,10 +119,10 @@ class BenchmarkSolver:
         self._skala_warmed_up = False
 
     def _get_mace_calc(self):
-        """Lazily initialize MACE calculator."""
+        """Lazily initialize MACE calculator on target device."""
         if self._mace_calc is None:
             from mace.calculators import mace_off
-            self._mace_calc = mace_off(model="medium", device="cpu", default_dtype="float64")
+            self._mace_calc = mace_off(model="medium", device=self.actual_device, default_dtype="float64")
         return self._mace_calc
 
     def _warmup_skala(self):
@@ -232,6 +241,7 @@ class BenchmarkSolver:
             max_memory=2000,
             verbose=0
         )
+        mol.incore_anyway = False
         symbols = [mol.atom_symbol(i) for i in range(mol.natm)]
 
         # 1. Ground-state SCF
@@ -239,6 +249,8 @@ class BenchmarkSolver:
         if is_wb97m_d3:
             import dftd3.pyscf as dp
             mf = dft.RKS(mol).density_fit()
+            mf.direct_scf = True
+            mf.max_memory = 2000
             mf.xc = 'wb97m_v'
             mf.nlc = False
             e_scf = mf.kernel()
@@ -247,6 +259,8 @@ class BenchmarkSolver:
             e_hartree = e_scf + float(e_d3)
         else:
             mf = dft.RKS(mol)
+            mf.direct_scf = True
+            mf.max_memory = 2000
             mf.xc = functional
             e_hartree = mf.kernel()
         opt_time = time.perf_counter() - t0_opt
@@ -255,7 +269,9 @@ class BenchmarkSolver:
 
         # 2. Exact Analytical CPKS Hessian
         t0_vib = time.perf_counter()
-        h_scf = mf.Hessian().kernel()
+        h_obj = mf.Hessian()
+        h_obj.max_memory = 2000
+        h_scf = h_obj.kernel()
         if is_wb97m_d3:
             h_d3 = d3.hessian()
             hess = h_scf + h_d3
@@ -355,7 +371,7 @@ class BenchmarkSolver:
         mol = gto.M(
             atom=mol_spec.pyscf_xyz,
             basis=self.basis_set,
-            max_memory=4000,
+            max_memory=1500,
             verbose=0
         )
         mol.incore_anyway = False
@@ -365,7 +381,7 @@ class BenchmarkSolver:
         # 1. SCF ground state with Skala
         t0_opt = time.perf_counter()
         mf = SkalaKS(mol, xc="skala-1.1")
-        mf.max_memory = 4000
+        mf.max_memory = 1500
         mf.direct_scf = True
         e_hartree = mf.kernel()
         opt_time = time.perf_counter() - t0_opt
@@ -373,12 +389,16 @@ class BenchmarkSolver:
         coords_ang = mol.atom_coords() * nist.BOHR
         relaxed_coords = coords_ang.copy()
 
-        # 2. Compute Hessian via central finite differences of analytical gradients
+        # 2. Compute Hessian via forward finite differences of analytical gradients (2x faster & memory-safe)
         t0_vib = time.perf_counter()
         hessian = np.zeros((natm, natm, 3, 3))
-        grad_obj = mf.nuc_grad_method()
         dm0 = mf.make_rdm1()
-        step_ang = 0.004
+        g_base_obj = mf.nuc_grad_method()
+        g_base_obj.max_memory = 1500
+        g_base = g_base_obj.kernel()
+        gc.collect()
+
+        step_ang = 0.005
         step_bohr = step_ang / nist.BOHR
         step_idx = 0
         total_steps = natm * 3
@@ -395,35 +415,28 @@ class BenchmarkSolver:
                 mol.set_geom_(c_plus, unit='Angstrom')
                 mol.incore_anyway = False
                 mf.reset(mol)
-                mf.max_memory = 4000
+                mf.max_memory = 1500
                 mf.direct_scf = True
                 mf.kernel(dm0=dm0)
-                g_plus = grad_obj.kernel()
+                g_obj_plus = mf.nuc_grad_method()
+                g_obj_plus.max_memory = 1500
+                g_plus = g_obj_plus.kernel()
 
-                # Backward displacement in Angstroms
-                c_minus = coords_ang.copy()
-                c_minus[i, j] -= step_ang
-                mol.set_geom_(c_minus, unit='Angstrom')
-                mol.incore_anyway = False
-                mf.reset(mol)
-                mf.max_memory = 4000
-                mf.direct_scf = True
-                mf.kernel(dm0=dm0)
-                g_minus = grad_obj.kernel()
-
-                diff = (g_plus - g_minus) / (2.0 * step_bohr)  # Hartree / Bohr^2
+                diff = (g_plus - g_base) / step_bohr  # Hartree / Bohr^2
                 for k in range(natm):
                     for l in range(3):
                         hessian[k, i, l, j] = diff[k, l]
+                gc.collect()
 
         # Symmetrize Hessian
         hessian = 0.5 * (hessian + hessian.transpose(1, 0, 3, 2))
         mol.set_geom_(coords_ang, unit='Angstrom')
         mol.incore_anyway = False
         mf.reset(mol)
-        mf.max_memory = 4000
+        mf.max_memory = 1500
         mf.direct_scf = True
         mf.kernel(dm0=dm0)  # Restore base state
+        gc.collect()
 
         # Harmonic vibrational analysis
         freq_data = thermo.harmonic_analysis(mol, hessian)

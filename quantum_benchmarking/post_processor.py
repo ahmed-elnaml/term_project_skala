@@ -500,52 +500,105 @@ class BenchmarkPostProcessor:
         print(f"  [Post] Saved MAE/MAPE metric plots to: {png_path} and {svg_path}")
 
     def plot_parity_scatter(self, df: pd.DataFrame):
-        """Generates parity scatter plot: Calculated vs NIST Harmonic frequencies."""
-        fig, ax = plt.subplots(figsize=(7, 7))
+        """Generates publication-quality parity scatter plot: Calculated vs NIST Harmonic frequencies.
+        
+        Shapes represent computational methods; colors represent molecular species.
+        Includes dual legends for crystal-clear identification of modes and methods.
+        """
+        from matplotlib.lines import Line2D
+        from matplotlib.patches import Patch
 
-        methods = df["Method"].unique()
-        all_vals = np.concatenate([df["Computed_Freq_cm-1"].values, df["NIST_Harmonic"].values])
-        min_v = max(0, np.min(all_vals) - 100)
-        max_v = np.max(all_vals) + 150
+        fig, ax = plt.subplots(figsize=(9, 8.5), dpi=300)
 
-        # Ideal y = x line
-        ax.plot([min_v, max_v], [min_v, max_v], "k--", linewidth=1.5, label="Ideal Agreement (y = x)", zorder=2)
+        # Molecular color palette (high contrast, publication grade)
+        mol_styles = {
+            "H2O": {"color": "#1f77b4", "name": r"$\mathrm{H_2O}$ (Water)"},
+            "NH3": {"color": "#2ca02c", "name": r"$\mathrm{NH_3}$ (Ammonia)"},
+            "CH4": {"color": "#ff7f0e", "name": r"$\mathrm{CH_4}$ (Methane)"},
+            "CO2": {"color": "#d62728", "name": r"$\mathrm{CO_2}$ (Carbon Dioxide)"},
+            "H2CO": {"color": "#9467bd", "name": r"$\mathrm{H_2CO}$ (Formaldehyde)"},
+            "C2H4": {"color": "#009688", "name": r"$\mathrm{C_2H_4}$ (Ethylene)"}
+        }
+
+        # Method marker shapes (distinct geometries)
+        method_markers = {
+            "MACE": {"marker": "o", "name": "MACE-OFF23 (MLIP)"},
+            "PBE": {"marker": "s", "name": "PBE / def2-TZVPPD"},
+            "SKALA-1.1": {"marker": "^", "name": "Skala-1.1 / def2-TZVPPD"},
+            "B3LYP": {"marker": "D", "name": "B3LYP / def2-TZVPPD"},
+            "WB97M-D3BJ": {"marker": "v", "name": "ωB97M-D3(BJ) / def2-TZVPPD"}
+        }
+
+        min_v = 450
+        max_v = 4250
+
+        # Ideal parity y = x line
+        ax.plot([min_v, max_v], [min_v, max_v], "k--", linewidth=1.5, zorder=2)
+        
         # +/- 5% error boundary
         ax.fill_between([min_v, max_v], [min_v * 0.95, max_v * 0.95], [min_v * 1.05, max_v * 1.05],
-                        color="gray", alpha=0.15, label="±5% Error Range", zorder=1)
+                        color="#e4e4e4", alpha=0.55, zorder=1)
 
-        for method in methods:
-            m_sub = df[df["Method"] == method]
-            style = METHOD_STYLES.get(method.upper(), {"color": "blue", "marker": "o"})
-            ax.scatter(
-                m_sub["NIST_Harmonic"],
-                m_sub["Computed_Freq_cm-1"],
-                color=style.get("color"),
-                marker=style.get("marker", "o"),
-                s=60,
-                alpha=0.85,
-                edgecolor="black",
-                linewidth=0.8,
-                label=style.get("name", method),
-                zorder=4
-            )
+        # Plot points grouped by molecule (color) and method (shape)
+        for mol_key, m_info in mol_styles.items():
+            mol_color = m_info["color"]
+            for met_key, met_info in method_markers.items():
+                sub = df[(df["Molecule"] == mol_key) & (df["Method"].str.upper() == met_key)]
+                if sub.empty:
+                    continue
+                ax.scatter(
+                    sub["NIST_Harmonic"],
+                    sub["Computed_Freq_cm-1"],
+                    c=mol_color,
+                    marker=met_info["marker"],
+                    s=68,
+                    alpha=0.88,
+                    edgecolors="black",
+                    linewidths=0.7,
+                    zorder=4
+                )
 
         ax.set_xlim(min_v, max_v)
         ax.set_ylim(min_v, max_v)
         ax.set_aspect("equal", "box")
-        ax.set_xlabel("NIST Reference Harmonic Frequency (cm$^{-1}$)", fontweight="bold")
-        ax.set_ylabel("Computed Harmonic Frequency (cm$^{-1}$)", fontweight="bold")
-        ax.set_title("Calculated vs. NIST Experimental Harmonic Frequencies", fontweight="bold")
-        ax.legend(loc="upper left")
-        ax.grid(True, linestyle=":", alpha=0.6)
+        ax.set_xlabel("NIST Reference Harmonic Frequency $\\omega_e$ (cm$^{-1}$)", fontsize=11.5, fontweight="bold")
+        ax.set_ylabel("Computed Harmonic Frequency $\\omega_{\\mathrm{calc}}$ (cm$^{-1}$)", fontsize=11.5, fontweight="bold")
+        ax.set_title("Parity Correlation: Calculated vs. NIST Experimental Harmonic Frequencies\nMarker Shapes Differentiate Methods | Colors Differentiate Molecules (40 Normal Modes)",
+                     fontsize=12.5, fontweight="bold", pad=14)
+        ax.grid(True, linestyle=":", alpha=0.55, zorder=0)
+
+        # Legend 1: Molecular Species (by Color) -> Upper Left
+        mol_handles = [
+            Line2D([0], [0], marker="o", color="w", label=mol_styles[m]["name"],
+                   markerfacecolor=mol_styles[m]["color"], markeredgecolor="black", markeredgewidth=0.7, markersize=8.5)
+            for m in mol_styles if m in df["Molecule"].unique()
+        ]
+        leg1 = ax.legend(handles=mol_handles, title="Molecules (Color)", loc="upper left",
+                         frameon=True, facecolor="white", edgecolor="#cccccc", framealpha=0.95,
+                         fontsize=9.0, title_fontsize=10.0)
+        ax.add_artist(leg1)
+
+        # Legend 2: Computational Methods & Reference Lines (by Shape) -> Lower Right
+        ref_handles = [
+            Line2D([0], [0], color="black", linestyle="--", linewidth=1.5, label="Ideal Parity ($y = x$)"),
+            Patch(facecolor="#dcdcdc", edgecolor="#999999", alpha=0.7, label="$\\pm 5\\%$ Error Boundary")
+        ]
+        method_handles = [
+            Line2D([0], [0], marker=method_markers[m]["marker"], color="w", label=method_markers[m]["name"],
+                   markerfacecolor="#555555", markeredgecolor="black", markeredgewidth=0.7, markersize=8.0)
+            for m in method_markers if m in df["Method"].str.upper().unique()
+        ]
+        ax.legend(handles=ref_handles + method_handles, title="Methods (Shape) & References", loc="lower right",
+                  frameon=True, facecolor="white", edgecolor="#cccccc", framealpha=0.95,
+                  fontsize=8.5, title_fontsize=9.5)
 
         fig.tight_layout()
         png_path = os.path.join(self.plots_dir, "parity_scatter_plot.png")
         svg_path = os.path.join(self.plots_dir, "parity_scatter_plot.svg")
-        fig.savefig(png_path, bbox_inches="tight")
+        fig.savefig(png_path, dpi=300, bbox_inches="tight")
         fig.savefig(svg_path, bbox_inches="tight")
         plt.close(fig)
-        print(f"  [Post] Saved parity plot to: {png_path} and {svg_path}")
+        print(f"  [Post] Saved publication parity plot to: {png_path} and {svg_path}")
 
     def plot_walltime_scaling(self):
         """Plots wall-time comparisons across molecules and methods."""

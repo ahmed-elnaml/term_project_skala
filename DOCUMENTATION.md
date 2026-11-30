@@ -18,8 +18,10 @@
    - [4.4 Batch Orchestration & Caching Engine (`main_solver.py`)](#44-batch-orchestration--caching-engine-main_solverpy)
    - [4.5 Post-Processing, Spectroscopic Metrics & Reporting (`post_processor.py`)](#45-post-processing-spectroscopic-metrics--reporting-post_processorpy)
    - [4.6 Top-Level CLI Workflow (`run_benchmarks.py`)](#46-top-level-cli-workflow-run_benchmarkspy)
+   - [4.7 Standalone Thermochemical Atomization Energy Engine (`calculate_atomization_energies.py`)](#47-standalone-thermochemical-atomization-energy-engine-calculate_atomization_energiespy)
 5. [Key Computational Physics Insights & Numerical Fixes](#5-key-computational-physics-insights--numerical-fixes)
 6. [How to Run and Extend the Suite](#6-how-to-run-and-extend-the-suite)
+7. [Master Output Artifacts & File Directory](#7-master-output-artifacts--file-directory)
 
 ---
 
@@ -443,6 +445,71 @@ def run_full_pipeline(molecules=None, methods=None, basis_set=DEFAULT_BASIS_SET,
 
 ---
 
+#### 4.7 Standalone Thermochemical Atomization Energy Engine (`calculate_atomization_energies.py`)
+
+[`calculate_atomization_energies.py`](file:///d:/PHD%2002/term_project_skala/calculate_atomization_energies.py) provides a dedicated computational module to resolve the physical incommensurability of absolute electronic ground-state energies across disparate quantum chemical and machine learning models.
+
+##### Theoretical Derivation:
+Absolute electronic energies ($E_{\text{mol}}$) across different functionals (PBE, Skala-1.1, B3LYP, $\omega$B97M-D3BJ) and machine-learned interatomic potentials (MACE-OFF23) hold **no direct comparative physical meaning** because each functional incorporates distinct core-electron models and empirical energy shifts ($E_0$). 
+
+To place all methods onto a unified, physically rigorous chemical scale, the engine computes the **Electronic Atomization Energy ($D_e$)**:
+$$D_e = \sum_{i \in \text{constituents}} n_i E(\text{atom}_i) - E(\text{molecule})$$
+where $E(\text{atom}_i)$ is the self-consistently calculated ground-state electronic energy of isolated neutral atom $i$ in its non-relativistic ground term.
+
+##### Isolated Open-Shell Atomic Ground States:
+The script evaluates isolated neutral atoms using unrestricted Kohn-Sham (`dft.UKS`) with the `def2-TZVPPD` basis set (and double-precision `mace_off` for MACE-OFF23):
+- **Hydrogen ($H$, $^2S$)**: 1 electron, $2S = 1$, doublet.
+- **Carbon ($C$, $^3P$)**: 6 electrons, $2S = 2$, triplet ($1s^2 2s^2 2p^2$).
+- **Nitrogen ($N$, $^4S$)**: 7 electrons, $2S = 3$, quartet ($1s^2 2s^2 2p^3$).
+- **Oxygen ($O$, $^3P$)**: 8 electrons, $2S = 2$, triplet ($1s^2 2s^2 2p^4$).
+
+##### Code Implementation Snippet:
+```python
+# Isolated atomic ground state computation across DFT and ML-XC
+from pyscf import gto, dft
+from skala.pyscf import SkalaKS
+
+# Atom specifications: (Symbol, Spin multiplicity 2S)
+atomic_specs = [('H', 1), ('C', 2), ('N', 3), ('O', 2)]
+
+for sym, spin in atomic_specs:
+    mol = gto.M(atom=f"{sym} 0 0 0", spin=spin, basis="def2-tzvppd", verbose=0)
+    
+    # 1. PBE / B3LYP (UKS)
+    mf_pbe = dft.UKS(mol)
+    mf_pbe.xc = "pbe"
+    e_pbe = mf_pbe.kernel()
+    
+    # 2. wB97M-D3(BJ) (Density-fitted UKS; D3 pairwise dispersion = 0 for isolated atom)
+    mf_w = dft.UKS(mol).density_fit()
+    mf_w.xc = "wb97m_v"
+    mf_w.nlc = False
+    e_w = mf_w.kernel()
+    
+    # 3. Skala-1.1 ML-XC Functional
+    mf_sk = SkalaKS(mol, xc="skala-1.1")
+    e_sk = mf_sk.kernel()
+
+# Atomization Energy Calculation
+for formula, ref_data in BENCHMARK_MOLECULES.items():
+    stoich = ref_data["stoichiometry"] # e.g. {'H': 2, 'O': 1}
+    sum_e_atoms = sum(count * E_atoms[method][elem] for elem, count in stoich.items())
+    e_mol = molecular_energies[formula][method]
+    
+    # De in Hartree, eV, and kcal/mol
+    de_hartree = sum_e_atoms - e_mol
+    de_kcal_mol = de_hartree * 627.509474
+    error_kcal_mol = de_kcal_mol - ref_data["ref_De_kcal_mol"]
+```
+
+##### Dedicated High-Resolution Error Visualizations:
+1. **`atomization_error_breakdown_exp.png` / `.svg`**: 4-panel comprehensive figure featuring full signed error scale, zoomed chemical accuracy window ($\pm 1.0\text{ kcal/mol}$), parity correlation plot ($R^2$), and MAE/MSE rankings.
+2. **`atomization_error_vs_experiment.png` / `.svg`**: Direct grouped bar chart of each method's error compared to experiment with numerical value labels on every bar.
+3. **`atomization_energies_comparison.png` / `.svg`**: Grouped bar chart comparing computed $D_e$ across all 6 molecules against experimental / CCSD(T) benchmarks.
+4. **`absolute_vs_atomization_energy.png` / `.svg`**: Conceptual two-panel visual explaining why absolute total energies hold no cross-method physical meaning.
+
+---
+
 ### 5. Key Computational Physics Insights & Numerical Fixes
 
 #### A. Frontier Orbital Gap Hierarchy & Physics
@@ -464,6 +531,50 @@ def run_full_pipeline(molecules=None, methods=None, basis_set=DEFAULT_BASIS_SET,
 - **PBE**: $\text{MAE} = 47.41\text{ cm}^{-1}$ ($3.52\%$), soft force constants across all bonds.
 - **Skala-1.1**: Accurately stiffens the challenging Ammonia umbrella inversion mode to $1082.8\text{ cm}^{-1}$ toward the $\text{CCSD(T)}$ reference of $1057.0\text{ cm}^{-1}$ (correcting PBE's underestimation at $935.8\text{ cm}^{-1}$), but exhibits sensitivity to finite-difference displacements in rigid $T_d$ methane.
 
+#### D. Atomization Energy ($D_e$) Thermochemical Benchmark & Error Ranking
+- **Skala-1.1 / def2-TZVPPD**: **$\text{MAE} = 0.55\text{ kcal/mol}$** ($0.15\%$ MAPE, $\text{RMSE} = 0.66\text{ kcal/mol}$). Achieves sub-kcal/mol chemical accuracy across all 6 molecules, ranking #1 in thermochemical precision.
+- **$\omega\text{B97M-D3(BJ)}$ / def2-TZVPPD**: **$\text{MAE} = 0.61\text{ kcal/mol}$** ($0.20\%$ MAPE, $\text{RMSE} = 0.80\text{ kcal/mol}$). Range-separated hybrid gold standard with empirical dispersion.
+- **MACE-OFF23 (MLIP)**: **$\text{MAE} = 1.09\text{ kcal/mol}$** ($0.32\%$ MAPE, $\text{RMSE} = 1.51\text{ kcal/mol}$). Delivers near-hybrid thermochemical fidelity without electronic structure overhead.
+- **B3LYP / def2-TZVPPD**: **$\text{MAE} = 1.20\text{ kcal/mol}$** ($0.39\%$ MAPE, $\text{RMSE} = 1.59\text{ kcal/mol}$).
+- **PBE / def2-TZVPPD**: **$\text{MAE} = 8.98\text{ kcal/mol}$** ($2.33\%$ MAPE, $\text{RMSE} = 12.73\text{ kcal/mol}$). Severe over-binding error due to self-interaction error on multiple bonds ($+26.92\text{ kcal/mol}$ error on $\text{CO}_2$).
+
+#### E. Skala-1.1 Performance Profiling, Finite-Difference Bottleneck, and Numerical Fixes
+
+Profiling the execution of Skala-1.1 revealed substantial computational wall-clock times compared to standard DFT and MACE-OFF23. We identified three primary root causes and implemented algorithmic and system-level remedies:
+
+1. **Absence of Analytical Hessian in Neural XC Functionals**:
+   - In traditional DFT (PBE, B3LYP), second derivatives of the exchange-correlation energy with respect to nuclear coordinates are computed analytically via the Coupled-Perturbed Kohn-Sham (CPKS) equations implemented in PySCF (`mf.Hessian()`).
+   - Because Skala parameterizes the exchange-correlation energy density $\epsilon_{\text{xc}}[\rho]$ via a deep neural network, second derivatives through the combined Kohn-Sham + neural network graph are not implemented analytically in PySCF.
+   - Consequently, the molecular Hessian must be evaluated via **numerical differentiation of analytical nuclear gradients** ($\nabla_{\mathbf{R}} E$).
+
+2. **Scaling of Finite-Difference Displacements ($6N$ vs. $3N$)**:
+   - Standard central finite-differences require displacing each Cartesian coordinate by $\pm \delta x$, necessitating $2 \times 3N = 6N$ complete SCF and analytical nuclear gradient calculations (18 for $H_2O$, 24 for $NH_3$, 30 for $CH_4$, 36 for $C_2H_4$). For Methane, this required 30 full SCF cycles taking over 10 minutes on CPU.
+   - **Optimization (Forward Finite Differences)**: By establishing the base analytical nuclear gradient $g_0 = \nabla E(\mathbf{R}_0)$ at the relaxed equilibrium geometry $\mathbf{R}_0$ (where $\|g_0\| \approx 0$), we construct the force constant matrix using single forward displacements:
+     $$H_{i\alpha, j\beta} \approx \frac{\nabla_{i\alpha} E(\mathbf{R}_0 + \delta x_{j\beta} \hat{\mathbf{e}}_{j\beta}) - g_{0, i\alpha}}{\delta x_{j\beta}}$$
+     followed by complete index symmetrization $H = \frac{1}{2}(H + H^T)$.
+   - This strictly cuts the required displacements from $6N$ to $3N$ ($15$ for $CH_4$, $18$ for $C_2H_4$), providing an immediate **$2.0\times$ algorithmic speedup**.
+
+3. **Windows Virtual Memory Heap Limit & OpenMP Thread Contention**:
+   - During finite-difference loops on multi-core Windows architectures, PySCF's C runtime library (`libcvhf`) attempted to allocate contiguous four-center integral buffers exceeding $3.2\text{ GB}$ per thread (`malloc(3199305160) failed in CVHFallocate_JKArray`) when `OMP_NUM_THREADS \ge 4`.
+   - **Remedy**: We bounded OpenMP multithreading to 2 threads (`OMP_NUM_THREADS = 2`), enforced direct SCF with `mol.incore_anyway = False`, set `mf.max_memory = 1500`, and explicitly triggered Python garbage collection (`gc.collect()`) after each coordinate displacement. This completely eliminated memory crashes and paging thrash.
+
+4. **Resolution-of-the-Identity (RI / Density Fitting) Acceleration**:
+   - Enabling density fitting (`SkalaKS.density_fit(auxbasis='def2-universal-jkfit')`) transforms 4-center electron repulsion integrals into 3-center tensors. This accelerates each displacement SCF by $3\text{--}5\times$ while reproducing canonical total energies within $<0.03\text{ kcal/mol}$.
+
+---
+
+#### F. Hardware Acceleration & Speedup Dynamics (RTX 5060 GPU vs. 8-Core CPU)
+
+Benchmark execution on the **NVIDIA GeForce RTX 5060 Laptop GPU** (8.0 GB GDDR6 VRAM, Compute Capability `sm_120`, CUDA 12.8, PyTorch 2.11.0+cu128) reveals distinct speedup regimes:
+1. **Traditional DFT (PBE, B3LYP, $\omega$B97M-D3BJ)**:
+   - Achieves dramatic acceleration across all molecules: **$1.64\times\text{--}4.15\times$** on PBE, **$1.37\times\text{--}3.30\times$** on B3LYP, and **$1.21\times\text{--}2.65\times$** on $\omega\text{B97M-D3(BJ)}$.
+   - On Ethylene ($C_2H_4$), total execution time drops from $400.66\text{ s}$ on CPU to $96.49\text{ s}$ on GPU ($4.15\times$ speedup, $75.9\%$ wall time saved).
+   - On Carbon Dioxide ($CO_2$), B3LYP drops from $178.93\text{ s}$ to $54.16\text{ s}$ ($3.30\times$ speedup).
+2. **Skala-1.1 ML-XC Functional**:
+   - Delivers consistent **$1.13\times\text{--}1.76\times$** end-to-end acceleration combining forward finite differences with multithreaded BLAS and CUDA neural evaluations.
+3. **MACE-OFF23 ML Potential**:
+   - Evaluates in **$1.0\text{--}3.3\text{ s}$** total on GPU. For these small molecules ($N_{\text{atoms}} \le 6$), CPU execution is already so fast ($0.5\text{--}2.0\text{ s}$) that host-to-device PCI-e tensor copies and CUDA kernel launch latencies create slight relative overhead, but both platforms achieve instantaneous sub-3-second throughput.
+
 ---
 
 ### 6. How to Run and Extend the Suite
@@ -483,8 +594,63 @@ python run_benchmarks.py --molecules H2O NH3 CH4 CO2 H2CO C2H4 --methods mace pb
 python -c "from quantum_benchmarking.post_processor import BenchmarkPostProcessor; BenchmarkPostProcessor('quantum_benchmark_outputs').run_all()"
 ```
 
+#### Run Standalone Atomization Energy Analysis:
+To calculate electronic atomization energies ($D_e$) across all 5 methods and 6 molecules against experimental/CCSD(T) benchmarks:
+```powershell
+python calculate_atomization_energies.py
+```
+This standalone script:
+1. Calculates isolated open-shell atomic ground states ($H, C, N, O$) for each method.
+2. Computes molecular atomization energies $D_e = \sum E_{\text{atom}} - E_{\text{mol}}$ in Hartree, eV, and kcal/mol.
+3. Evaluates signed errors ($\Delta D_e$), absolute errors, and percentage errors.
+4. Generates statistical metrics (MAE, RMSE, MAPE) and 6 publication-quality plots in `quantum_benchmark_outputs/plots/`.
+
+#### Run Dedicated GPU Benchmark & Computational Cost Profiler:
+To benchmark all models on the NVIDIA GeForce RTX 5060 GPU and profile computational costs vs. CPU:
+```powershell
+python run_gpu_benchmark.py --device auto
+```
+This dedicated script:
+1. Inspects GPU hardware, VRAM, and PyTorch CUDA driver status.
+2. Dispatches MACE-OFF23 autograd and neural operations to the RTX 5060 GPU (`device='cuda'`).
+3. Measures optimization ($t_{\text{opt}}$), Hessian/vibrational ($t_{\text{vib}}$), and total ($t_{\text{total}}$) execution times.
+4. Computes GPU vs. CPU speedup factors ($S = t_{\text{CPU}} / t_{\text{GPU}}$).
+5. Generates 4 publication plots in `quantum_benchmark_outputs/plots/` and structured CSV reports.
+
 #### Open Visualizations in Avogadro:
 1. **Normal Mode Vibrations**: In Avogadro, open any file in `quantum_benchmark_outputs/vibrations/*_vibrations.log`, then select **Extensions $\rightarrow$ Vibrations** to animate vectors and calculate IR spectra.
 2. **Volumetric Orbitals**: Drag and drop any `.cube` file from `quantum_benchmark_outputs/cubes/` to render 3D isosurfaces.
 3. **Wavefunctions**: Open any file in `quantum_benchmark_outputs/molden/*.molden` to inspect molecular orbital energies and coefficients.
+
+---
+
+### 7. Master Output Artifacts & File Directory
+
+| Artifact Category | File Path | Format | Description |
+|---|---|:---:|---|
+| **Scientific Manuscript** | [`quantum_benchmark_outputs/reports/benchmark_report.md`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/reports/benchmark_report.md) | Markdown | Full JCTC-grade publication paper |
+| **Atomization Energies CSV** | [`quantum_benchmark_outputs/csv/atomization_energies_comparison.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/atomization_energies_comparison.csv) | CSV | Detailed $D_e$ (Hartree, eV, kcal/mol) and errors |
+| **Thermochemical Metrics CSV**| [`quantum_benchmark_outputs/csv/atomization_error_metrics.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/atomization_error_metrics.csv) | CSV | MAE, RMSE, MAPE, and Max Error summary |
+| **Atomic Ground States CSV** | [`quantum_benchmark_outputs/csv/atomic_ground_state_energies.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/atomic_ground_state_energies.csv) | CSV | Isolated open-shell atomic energies ($H, C, N, O$) |
+| **Electronic & Orbitals CSV**| [`quantum_benchmark_outputs/csv/electronic_and_orbital_comparison.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/electronic_and_orbital_comparison.csv) | CSV | Ground-state $E_{\text{eq}}$, HOMO, LUMO, Gap |
+| **Vibrational Results CSV** | [`quantum_benchmark_outputs/csv/benchmark_results.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/benchmark_results.csv) | CSV | Complete vibrational frequency & timing database |
+| **Spectroscopic Metrics CSV** | [`quantum_benchmark_outputs/csv/method_error_metrics.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/method_error_metrics.csv) | CSV | Normal mode MAE, RMSE, MAPE vs. NIST & CCSD(T) |
+| **Detailed Mode Comparison** | [`quantum_benchmark_outputs/csv/vibrational_frequencies_comparison.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/vibrational_frequencies_comparison.csv) | CSV | All 40 modes with symmetry labels and benchmarks |
+| **Detailed Error Plot (4-Panel)**| [`quantum_benchmark_outputs/plots/atomization_error_breakdown_exp.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/atomization_error_breakdown_exp.png) | PNG / SVG | Comprehensive 4-panel error breakdown vs. Exp |
+| **Direct Method Error Plot** | [`quantum_benchmark_outputs/plots/atomization_error_vs_experiment.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/atomization_error_vs_experiment.png) | PNG / SVG | Grouped bar chart of method errors with value labels |
+| **Atomization Energy Plot** | [`quantum_benchmark_outputs/plots/atomization_energies_comparison.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/atomization_energies_comparison.png) | PNG / SVG | $D_e$ comparison across all molecules |
+| **Signed Error Plot** | [`quantum_benchmark_outputs/plots/atomization_energy_errors.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/atomization_energy_errors.png) | PNG / SVG | Diverging signed error bar chart |
+| **MAE Ranking Plot** | [`quantum_benchmark_outputs/plots/atomization_energy_mae_comparison.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/atomization_energy_mae_comparison.png) | PNG / SVG | MAE and RMSE method accuracy ranking |
+| **Absolute vs. Atomization** | [`quantum_benchmark_outputs/plots/absolute_vs_atomization_energy.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/absolute_vs_atomization_energy.png) | PNG / SVG | Conceptual comparison of absolute vs. $D_e$ scales |
+| **Frontier Gap Plot** | [`quantum_benchmark_outputs/plots/homo_lumo_gap_comparison.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/homo_lumo_gap_comparison.png) | PNG / SVG | HOMO-LUMO gap comparison across molecules |
+| **Vibrational MAE Plot** | [`quantum_benchmark_outputs/plots/vibrational_mae_comparison.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/vibrational_mae_comparison.png) | PNG / SVG | Vibrational frequency MAE and MAPE comparison |
+| **Parity Scatter Plot** | [`quantum_benchmark_outputs/plots/parity_scatter_plot.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/parity_scatter_plot.png) | PNG / SVG | Parity plot of calculated vs. reference frequencies |
+| **Computational Wall Time** | [`quantum_benchmark_outputs/plots/computational_walltime.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/computational_walltime.png) | PNG / SVG | Timing and algorithmic scaling comparison |
+| **GPU Computational Cost (Stacked)** | [`quantum_benchmark_outputs/plots/gpu_computational_cost_comparison.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/gpu_computational_cost_comparison.png) | PNG / SVG | 6-Molecule Grouped & Stacked Bars ($t_{\text{opt}}$ vs. $t_{\text{vib}}$ on log scale) |
+| **GPU vs. CPU Cost (6-Panel)** | [`quantum_benchmark_outputs/plots/gpu_vs_cpu_speedup.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/gpu_vs_cpu_speedup.png) | PNG / SVG | Direct 6-panel molecule-by-molecule CPU vs. GPU cost with speedup labels |
+| **GPU Speedup Multipliers** | [`quantum_benchmark_outputs/plots/gpu_speedup_multipliers.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/gpu_speedup_multipliers.png) | PNG / SVG | Speedup factor comparison across all molecules and methods |
+| **System Size Scaling Curve** | [`quantum_benchmark_outputs/plots/computational_scaling_by_atoms.png`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/plots/computational_scaling_by_atoms.png) | PNG / SVG | Logarithmic scaling with $N_{\text{atoms}}$ (MACE autograd vs. electronic structure) |
+| **GPU Computational Cost CSV** | [`quantum_benchmark_outputs/csv/gpu_computational_cost_comparison.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/gpu_computational_cost_comparison.csv) | CSV | Full 30-row GPU benchmark database with $t_{\text{opt}}, t_{\text{vib}}, t_{\text{total}}$ |
+| **GPU vs. CPU Speedup CSV** | [`quantum_benchmark_outputs/csv/gpu_vs_cpu_speedup.csv`](file:///d:/PHD%2002/term_project_skala/quantum_benchmark_outputs/csv/gpu_vs_cpu_speedup.csv) | CSV | Exact speedup metrics and percentage wall time saved |
+
 

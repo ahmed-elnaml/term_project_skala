@@ -1,0 +1,88 @@
+<mxfile host="Electron">
+  <diagram id="O70pP-xbx24MK7DgA_EA" name="Page-1">
+    <mxGraphModel dx="903" dy="156" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="583" pageHeight="413" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="clust1" parent="1" style="verticalAlign=top;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#94a3b8;fillColor=#f8fafc;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 16.0px;&quot; face=&quot;Arial Bold&quot; color=&quot;#334155&quot;&gt;Computational Engines&lt;/font&gt;" vertex="1">
+          <mxGeometry height="158.35000000000002" width="657" x="188" y="646.0999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="node1" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#7c3aed;fillColor=#ede9fe;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;MACE&lt;br&gt;ASE BFGS Relaxation&lt;br&gt;Autograd Hessian&lt;br&gt;ASE VibrationsData&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88.60000000000002" width="138.29999999999998" x="245" y="687.9999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="node2" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#2563eb;fillColor=#dbeafe;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;PySCF DFT&lt;br&gt;PBE / B3LYP / wB97M-D3BJ&lt;br&gt;Ground-State SCF&lt;br&gt;Basis: def2-TZVPPD&lt;br&gt;Analytical CPKS Hessian&lt;br&gt;D3(BJ) Dispersion&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115.60000000000002" width="170.53999999999996" x="405.73" y="680.8499999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="node14" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#db2777;fillColor=#fce7f3;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;Results Extraction&lt;br&gt;HOMO / LUMO&lt;br&gt;HOMO-LUMO Gap&lt;br&gt;Equilibrium Energy (E_eq)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88.60000000000002" width="155.53999999999996" x="413.23" y="832.9999999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="node3" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#0d9488;fillColor=#ccfbf1;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;Skala&lt;br&gt;SkalaKS SCF Ground State&lt;br&gt;Central Finite Differences&lt;br&gt;Step: +/- 0.004 Angstrom&lt;br&gt;Analytical Nuclear Gradients&lt;br&gt;Direct SCF / Memory-Safe Buffer&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115.60000000000002" width="189.29999999999995" x="647.35" y="680.8499999999999" as="geometry" />
+        </mxCell>
+        <mxCell id="node4" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#d97706;fillColor=#fef3c7;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;Statistical Error Analysis&lt;br&gt;MAE / MAPE / RMSE / MaxErr&lt;br&gt;Reference: NIST &amp;amp; CCSD(T)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="75.1" width="178.8" x="279" y="1304" as="geometry" />
+        </mxCell>
+        <mxCell id="node5" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#2563eb;fillColor=#dbeafe;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;Electronic Thermochemistry&lt;br&gt;HOMO-LUMO Gap Analysis&lt;br&gt;Electronic Properties&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68.1" width="163.04" x="500" y="1304" as="geometry" />
+        </mxCell>
+        <mxCell id="node15" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#9333ea;fillColor=#f3e8ff;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;Visualizer Engine&lt;br&gt;visualizer.py&lt;br&gt;Volumetric Cube Grids (.cube)&lt;br&gt;Wavefunction Files (.molden)&lt;br&gt;Avogadro Logs (.log)&lt;br&gt;XYZ Vibrational Animations (.xyz)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115.59999999999997" width="189.29999999999995" x="396.35" y="955" as="geometry" />
+        </mxCell>
+        <mxCell id="node16" parent="1" style="shape=cylinder;boundedLbl=1;backgroundOutline=1;verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#0284c7;fillColor=#e0f2fe;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;Stream Results to CSV&lt;br&gt;benchmark_results.csv&lt;br&gt;vibrational_frequencies_detailed.csv&lt;/font&gt;" vertex="1">
+          <mxGeometry height="103.25999999999999" width="201.29999999999995" x="390.35" y="1099.9999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="u0qmTVv3dQ1w8MPAd3qY-1" edge="1" parent="1" source="node17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="node4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="node17" parent="1" style="verticalAlign=middle;html=1;rounded=0;labelBackgroundColor=none;strokeColor=#16a34a;fillColor=#dcfce7;strokeWidth=1;dashed=0;fontStyle=1" value="&lt;font style=&quot;font-size: 11.0px;&quot; face=&quot;Arial&quot; color=&quot;#1e293b&quot;&gt;BenchmarkPostProcessor.run_all()&lt;br&gt;post_processor.py&lt;/font&gt;" vertex="1">
+          <mxGeometry height="48.599999999999994" width="196.03999999999996" x="391.98" y="1234.9999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="edge14" edge="1" parent="1" source="node1" style="html=1;endArrow=block;dashed=0;endFill=1;startArrow=none;startFill=0;fillColor=#64748b;strokeColor=#64748b;strokeWidth=1.5;rounded=0;exitX=0.8819;exitY=1.0000;entryX=0.0000;entryY=0.4956;fontStyle=1" target="node14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="318" y="880" />
+            </Array>
+            <mxPoint x="317.81" y="783.4099999999999" as="sourcePoint" />
+            <mxPoint x="402.5" y="899.3599999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge15" edge="1" parent="1" source="node2" style="html=1;endArrow=block;dashed=0;endFill=1;startArrow=none;startFill=0;fillColor=#64748b;strokeColor=#64748b;strokeWidth=1.5;rounded=0;exitX=0.5000;exitY=1.0000;entryX=0.5000;entryY=0.0000;fontStyle=1" target="node14">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="491" y="796.81" as="sourcePoint" />
+            <mxPoint x="491" y="844.8" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge16" edge="1" parent="1" source="node3" style="html=1;endArrow=block;dashed=0;endFill=1;startArrow=none;startFill=0;fillColor=#64748b;strokeColor=#64748b;strokeWidth=1.5;rounded=0;exitX=0.0586;exitY=1.0000;entryX=1.0000;entryY=0.4956;fontStyle=1" target="node14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="658" y="877" />
+            </Array>
+            <mxPoint x="658.44" y="796.6699999999998" as="sourcePoint" />
+            <mxPoint x="579.11" y="899.3599999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge17" edge="1" parent="1" source="node14" style="html=1;endArrow=block;dashed=0;endFill=1;startArrow=none;startFill=0;fillColor=#64748b;strokeColor=#64748b;strokeWidth=1.5;rounded=0;exitX=0.5000;exitY=1.0000;entryX=0.5000;entryY=0.0000;fontStyle=1" target="node15">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="491" y="944.1999999999999" as="sourcePoint" />
+            <mxPoint x="491" y="992.3899999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge18" edge="1" parent="1" source="node15" style="html=1;endArrow=block;dashed=0;endFill=1;startArrow=none;startFill=0;fillColor=#64748b;strokeColor=#64748b;strokeWidth=1.5;rounded=0;exitX=0.5000;exitY=1.0000;entryX=0.5000;entryY=0.0000;fontStyle=1" target="node16">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="491" y="1118.81" as="sourcePoint" />
+            <mxPoint x="491" y="1167.1399999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge19" edge="1" parent="1" source="node16" style="html=1;endArrow=block;dashed=0;endFill=1;startArrow=none;startFill=0;fillColor=#64748b;strokeColor=#64748b;strokeWidth=1.5;rounded=0;exitX=0.5000;exitY=1.0000;entryX=0.5000;entryY=0.0000;fontStyle=1" target="node17">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="491" y="1181.1999999999998" as="sourcePoint" />
+            <mxPoint x="491" y="1133.04" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="u0qmTVv3dQ1w8MPAd3qY-2" edge="1" parent="1" source="node17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.617;entryY=0.011;entryDx=0;entryDy=0;entryPerimeter=0;" target="node5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

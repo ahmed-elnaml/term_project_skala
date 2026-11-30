@@ -1,0 +1,237 @@
+digraph BenchmarkWorkflow {
+
+    graph [
+        rankdir=TB,
+        bgcolor="white",
+        pad=0.5,
+        nodesep=0.5,
+        ranksep=0.8,
+        splines=ortho,
+        fontname="Arial",
+        label="Computational Chemistry Benchmarking Workflow",
+        labelloc=t,
+        fontsize=22,
+        fontcolor="#1E293B"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Arial",
+        fontsize=11,
+        margin="0.20,0.15",
+        color="#CBD5E1",
+        fillcolor="#F8FAFC",
+        fontcolor="#1E293B"
+    ];
+
+    edge [
+        color="#64748B",
+        penwidth=1.5,
+        arrowsize=0.8,
+        fontname="Arial",
+        fontsize=10
+    ];
+
+    // ==========================================
+    // 1. INITIALIZATION
+    // ==========================================
+
+    A [
+        label="CLI Invocation\nrun_benchmarks.py",
+        fillcolor="#DBEAFE",
+        color="#2563EB"
+    ];
+
+    B [
+        label="Configuration Loading\nconfig.py",
+        fillcolor="#DBEAFE",
+        color="#2563EB"
+    ];
+
+    C [
+        label="Batch Orchestrator\nmain_solver.py",
+        fillcolor="#DBEAFE",
+        color="#2563EB"
+    ];
+
+    A -> B -> C;
+
+    // ==========================================
+    // 2. CACHE MANAGEMENT
+    // ==========================================
+
+    D [
+        label="Check Cache\nbenchmark_results.csv",
+        shape=diamond,
+        style=filled,
+        fillcolor="#FEF3C7",
+        color="#D97706"
+    ];
+
+    E [
+        label="Skip Calculation",
+        fillcolor="#FEE2E2",
+        color="#DC2626"
+    ];
+
+    F [
+        label="BenchmarkSolver.solve()\nsolvers.py",
+        fillcolor="#DCFCE7",
+        color="#16A34A"
+    ];
+
+    C -> D;
+
+    D -> E [
+        label="Already Computed",
+        color="#DC2626"
+    ];
+
+    D -> F [
+        label="New Run Required",
+        color="#16A34A"
+    ];
+
+    // ==========================================
+    // 3. COMPUTATIONAL METHODS
+    // ==========================================
+
+    subgraph cluster_methods {
+
+        label="Computational Engines";
+        fontsize=16;
+        fontname="Arial Bold";
+        fontcolor="#334155";
+
+        style="rounded,dashed";
+        color="#94A3B8";
+        bgcolor="#F8FAFC";
+
+        G1 [
+            label="MACE\n\nASE BFGS Relaxation\nAutograd Hessian\nASE VibrationsData",
+            fillcolor="#EDE9FE",
+            color="#7C3AED"
+        ];
+
+        G2 [
+            label="PySCF DFT\n\nPBE / B3LYP / wB97M-D3BJ\nGround-State SCF\nBasis: def2-TZVPPD\nAnalytical CPKS Hessian\nD3(BJ) Dispersion",
+            fillcolor="#DBEAFE",
+            color="#2563EB"
+        ];
+
+        G3 [
+            label="Skala\n\nSkalaKS SCF Ground State\nCentral Finite Differences\nStep: +/- 0.004 Angstrom\nAnalytical Nuclear Gradients\nDirect SCF / Memory-Safe Buffer",
+            fillcolor="#CCFBF1",
+            color="#0D9488"
+        ];
+
+        {rank=same; G1; G2; G3;}
+
+        G1 -> G2 [style=invis];
+        G2 -> G3 [style=invis];
+    }
+
+    F -> G1;
+    F -> G2;
+    F -> G3;
+
+    // ==========================================
+    // 4. RESULTS EXTRACTION
+    // ==========================================
+
+    H [
+        label="Results Extraction\n\nHOMO / LUMO\nHOMO-LUMO Gap\nEquilibrium Energy (E_eq)",
+        fillcolor="#FCE7F3",
+        color="#DB2777"
+    ];
+
+    G1 -> H;
+    G2 -> H;
+    G3 -> H;
+
+    // ==========================================
+    // 5. VISUALIZATION
+    // ==========================================
+
+    I [
+        label="Visualizer Engine\nvisualizer.py\n\nVolumetric Cube Grids (.cube)\nWavefunction Files (.molden)\nAvogadro Logs (.log)\nXYZ Vibrational Animations (.xyz)",
+        fillcolor="#F3E8FF",
+        color="#9333EA"
+    ];
+
+    H -> I;
+
+    // ==========================================
+    // 6. DATA STORAGE
+    // ==========================================
+
+    J [
+        label="Stream Results to CSV\n\nbenchmark_results.csv\nvibrational_frequencies_detailed.csv",
+        shape=cylinder,
+        style=filled,
+        fillcolor="#E0F2FE",
+        color="#0284C7"
+    ];
+
+    I -> J;
+
+    // ==========================================
+    // 7. POST-PROCESSING
+    // ==========================================
+
+    K [
+        label="BenchmarkPostProcessor.run_all()\npost_processor.py",
+        fillcolor="#DCFCE7",
+        color="#16A34A"
+    ];
+
+    J -> K;
+
+    subgraph cluster_postprocessing {
+
+        label="Benchmark Analysis and Reporting";
+        fontsize=16;
+        fontname="Arial Bold";
+        fontcolor="#334155";
+
+        style="rounded,dashed";
+        color="#94A3B8";
+        bgcolor="#F8FAFC";
+
+        L1 [
+            label="Statistical Error Analysis\n\nMAE / MAPE / RMSE / MaxErr\nReference: NIST & CCSD(T)",
+            fillcolor="#FEF3C7",
+            color="#D97706"
+        ];
+
+        L2 [
+            label="Electronic Thermochemistry\n\nHOMO-LUMO Gap Analysis\nElectronic Properties",
+            fillcolor="#DBEAFE",
+            color="#2563EB"
+        ];
+
+        L3 [
+            label="Publication Figures\n\nHigh-Resolution PNG\nVector Graphics SVG",
+            fillcolor="#EDE9FE",
+            color="#7C3AED"
+        ];
+
+        L4 [
+            label="Comprehensive Report\n\nbenchmark_report.md",
+            fillcolor="#DCFCE7",
+            color="#16A34A"
+        ];
+
+        {rank=same; L1; L2; L3; L4;}
+
+        L1 -> L2 [style=invis];
+        L2 -> L3 [style=invis];
+        L3 -> L4 [style=invis];
+    }
+
+    K -> L1;
+    K -> L2;
+    K -> L3;
+    K -> L4;
+}

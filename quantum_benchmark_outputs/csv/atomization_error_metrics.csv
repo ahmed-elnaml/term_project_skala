@@ -1,0 +1,6 @@
+Method,Display_Name,MAE_kcal_mol,RMSE_kcal_mol,MAPE_Percent,Max_Error_kcal_mol,Mean_Signed_Error_kcal_mol
+MACE,MACE-OFF23,1.09,1.51,0.32,3.19,-0.61
+PBE,PBE / def2-TZVPPD,8.98,12.73,2.33,26.92,+8.98
+SKALA-1.1,Skala-1.1 / def2-TZVPPD,0.55,0.66,0.15,1.02,+0.47
+B3LYP,B3LYP / def2-TZVPPD,1.20,1.59,0.39,3.16,+0.18
+WB97M-D3BJ,ωB97M-D3(BJ) / def2-TZVPPD,0.61,0.80,0.20,1.61,-0.05
